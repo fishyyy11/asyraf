@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A Date With You? ❤️</title>
+  <style>
+    :root {
+      --bg1: #ff9a9e;
+      --bg2: #fad0c4;
+      --text: #2b2b2b;
+      --accent: #ff4d6d;
+      --card: #ffffffee;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    /* Canvas for confetti */
+    #confetti {
+      position: fixed; inset: 0; pointer-events: none; z-index: 20;
+    }
+
+    .card {
+      width: min(92vw, 720px);
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,.15);
+      padding: clamp(18px, 4vw, 28px);
+      position: relative;
+      z-index: 10;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .header {
+      display: flex; align-items: center; gap: 12px; justify-content: center;
+      margin-bottom: 8px;
+    }
+    .heart {
+      font-size: clamp(22px, 4vw, 28px);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.2);} }
+
+    h1 { 
+      margin: 4px 0 10px; 
+      font-size: clamp(22px, 5vw, 36px); 
+      color: #c9184a; 
+      text-align: center;
+    }
+    p.lead { text-align: center; margin: 0 0 16px; opacity: .9; }
+
+    /* Progress */
+    .progress {
+      height: 10px; width: 100%; background: #f1f1f1; border-radius: 999px; overflow: hidden; margin: 14px 0 18px;
+    }
+    .bar { height: 100%; width: 0%; background: linear-gradient(90deg,#ff4d6d,#ff758f,#ff8fa3); transition: width .35s ease; }
+
+    .q {
+      display: none;
+      animation: fade .25s ease;
+    }
+    .q.active { display: block; }
+    @keyframes fade { from{opacity:0; transform: translateY(6px)} to{opacity:1; transform: none}}
+
+    .bubble {
+      background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 6px 16px rgba(0,0,0,.08); margin: 12px 0;
+      font-size: clamp(16px, 3.2vw, 18px);
+    }
+
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button {
+      appearance: none; border: none; cursor: pointer;
+      padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 16px;
+      box-shadow: 0 6px 14px rgba(0,0,0,.08);
+      transition: transform .06s ease, box-shadow .2s, background .3s;
+    }
+    button:active { transform: translateY(1px); }
+    .yes { background: #ff4d6d; color: #fff; }
+    .no { background: #f4f4f4; }
+
+    .footer { text-align: center; font-size: 13px; opacity: .8; margin-top: 14px; }
+
+    /* Final screen */
+    .final { text-align: center; display: none; }
+    .final h2 { font-size: clamp(22px, 5vw, 34px); color: #c9184a; }
+    .final .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.08); margin: 6px; font-size: 14px;
+    }
+
+    /* Floating hearts background */
+    .floaters { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .floater { position: absolute; font-size: 16px; opacity: .25; animation: up 12s linear infinite; }
+    @keyframes up { from { transform: translateY(10vh) } to { transform: translateY(-110vh) rotate(20deg) } }
+
+    /* Mobile tweaks */
+    @media (max-width: 420px) {
+      .btns button { font-size: 15px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="floaters" id="floaters"></div>
+
+  <main class="card" role="main">
+    <div class="header">
+      <span class="heart">💘</span>
+      <div>
+        <h1 id="title">A date with you, <span id="theirName">Muhammad Asyraf</span>?</h1>
+        <p class="lead">Jawab ni dulu . Kalau score cun… kita plan date kayh ? 😉</p>
+      </div>
+      <span class="heart">💘</span>
+    </div>
+
+    <div class="progress" aria-label="progress">
+      <div class="bar" id="bar"></div>
+    </div>
+
+    <section id="quiz">
+      <!-- Questions will render here -->
+    </section>
+
+    <section class="final" id="final">
+      <h2 id="finalTitle">Hehe, chomelllllnyeee! 💖</h2>
+      <p id="finalMsg">Kalau free, nak keluar <span class="chip">🚗 car talk</span> <span class="chip">🍕 pizza</span> <span class="chip">🎬 movie</span>?</p>
+      <div class="choices">
+        <button class="yes" id="pickYes">Yes, let’s go!</button>
+        <button class="no" id="pickMaybe">Maybe later</button>
+      </div>
+      <p class="footer" id="ctaNote">(You can reply me with your day/time 😌)</p>
+    </section>
+
+    <p class="footer">Made with 💖 by <span id="me">aryaniehafisya</span></p>
+  </main>
+
+  <script>
+    // ===== Personalize names =====
+    const theirNameSpan = document.getElementById('theirName');
+    const meSpan = document.getElementById('me');
+    const url = new URL(location.href);
+    const their = url.searchParams.get('to') || 'asyraf';
+    const me = url.searchParams.get('from') || 'me';
+    theirNameSpan.textContent = their;
+    meSpan.textContent = me;
+
+    // Tip: you can use link like: https://your-site.netlify.app/?to=Ash&from=Fishy
+
+    // ===== Questions =====
+    const QUESTIONS = [
+      { text: 'Asyraf miss fisya tak ?', weightYes: 1 },
+      { text: 'Yeke rindu orang ? 🥺', weightYes: 1 },
+      { text: 'Marah orang lagi tak?', weightYes: 2 },
+      { text: 'HEHEHE, nak jumpa takkk ?', weightYes: 2 },
+      { text: 'Honest: ada sikit sayang fisya tak? 😏', weightYes: 3 },
+    ];
+
+    const quizEl = document.getElementById('quiz');
+    const bar = document.getElementById('bar');
+
+    let idx = 0; let score = 0;
+
+    function renderQ() {
+      quizEl.innerHTML = '';
+      if (idx >= QUESTIONS.length) { showFinal(); return; }
+      const q = QUESTIONS[idx];
+      const sec = document.createElement('section');
+      sec.className = 'q active';
+      sec.innerHTML = `
+        <div class="bubble">Q${idx+1}/${QUESTIONS.length}: ${q.text}</div>
+        <div class="btns">
+          <button class="yes" aria-label="Yes">Yes 💖</button>
+          <button class="no" aria-label="No">No 😅</button>
+        </div>
+      `;
+      quizEl.appendChild(sec);
+      const [yesBtn, noBtn] = sec.querySelectorAll('button');
+      yesBtn.addEventListener('click', () => { score += q.weightYes; next(); heartBurst(); });
+      noBtn.addEventListener('mouseover', evade);
+      noBtn.addEventListener('click', () => { wobble(noBtn); next(); });
+      updateBar();
+    }
+
+    function next(){ idx++; renderQ(); }
+
+    function updateBar(){ bar.style.width = Math.round((idx/QUESTIONS.length)*100) + '%'; }
+
+    function wobble(btn){ btn.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250}); }
+
+    function evade(e){
+      const btn = e.currentTarget;
+      const b = btn.getBoundingClientRect();
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const nx = Math.max(8, Math.min(vw-120, Math.random()*(vw-120)));
+      const ny = Math.max(8, Math.min(vh-60, Math.random()*(vh-60)));
+      btn.style.position = 'fixed';
+      btn.style.left = nx + 'px';
+      btn.style.top = ny + 'px';
+    }
+
+    function showFinal(){
+      quizEl.style.display = 'none';
+      document.getElementById('final').style.display = 'block';
+      bar.style.width = '100%';
+      const title = document.getElementById('finalTitle');
+      const good = score >= 4; // threshold
+      title.textContent = good ? `Hehe, ${their}… we match! 💞` : `I still like you anyway 😌`;
+      if (good) { confetti(); fallingHearts(); }
+    }
+
+    // CTA buttons
+    document.getElementById('pickYes').addEventListener('click', () => {
+      confetti(600);
+      alert('Yay! Text me your free time ✨');
+      // Optional: redirect to WhatsApp; replace number with yours
+      location.href = 'https://wa.me/601128470620?text=Let\'s%20go%20on%20a%20mini%20date!';
+    });
+    document.getElementById('pickMaybe').addEventListener('click', () => {
+      alert('No rush ☺️ I\'ll wait.');
+    });
+
+    // Initial render
+    renderQ();
+
+    // ===== Fun effects =====
+    function heartBurst(){
+      const h = document.createElement('div');
+      h.textContent = '💖';
+      h.style.position = 'fixed'; h.style.left = (Math.random()*80+10)+'vw'; h.style.top = '55vh';
+      h.style.fontSize = (Math.random()*24+18)+'px';
+      h.style.zIndex = 15; h.style.pointerEvents = 'none';
+      document.body.appendChild(h);
+      h.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-120px)',opacity:0}],{duration:1200, easing:'ease-out'}).onfinish=()=>h.remove();
+    }
+
+    function fallingHearts(){
+      const area = document.getElementById('floaters');
+      for (let i=0;i<24;i++){
+        const e = document.createElement('div');
+        e.className = 'floater';
+        e.textContent = Math.random()>.5 ? '💘' : '💞';
+        e.style.left = Math.random()*100 + 'vw';
+        e.style.top = (Math.random()*60+40) + 'vh';
+        e.style.fontSize = (Math.random()*24+12) + 'px';
+        e.style.animationDuration = (Math.random()*8+8) + 's';
+        area.appendChild(e);
+      }
+      setTimeout(()=> area.innerHTML = '', 14000);
+    }
+
+    // ===== Light confetti =====
+    function confetti(count=320){
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = innerWidth; const h = canvas.height = innerHeight;
+      const pieces = Array.from({length: count}).map(()=>({
+        x: Math.random()*w,
+        y: -20-Math.random()*h,
+        s: Math.random()*6+4,
+        r: Math.random()*Math.PI,
+        v: Math.random()*2+2,
+      }));
+      let frame = 0; const maxFrames = 220;
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        pieces.forEach(p=>{
+          p.y += p.v; p.r += 0.03; p.x += Math.sin((frame+p.y)/20);
+          ctx.save();
+          ctx.translate(p.x, p.y); ctx.rotate(p.r);
+          ctx.fillStyle = ['#ff4d6d','#ff758f','#ff8fa3','#c9184a','#faa307'][p.s|0 % 5];
+          ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.6);
+          ctx.restore();
+        });
+        frame++;
+        if (frame<maxFrames) requestAnimationFrame(draw); else ctx.clearRect(0,0,w,h);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
